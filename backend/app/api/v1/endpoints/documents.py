@@ -107,7 +107,7 @@ async def upload_document(
 async def list_documents(
     page: int = 1,
     size: int = 20,
-    status_filter: Optional[DocumentStatus] = None,
+    status_filter: Optional[str] = None,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -132,7 +132,16 @@ async def list_documents(
         )
 
     if status_filter:
-        base_query = base_query.where(Document.status == status_filter)
+        # Accept a single status or a comma-separated list (e.g. the "Pending"
+        # tab sends "pending,processing"). Invalid values are ignored.
+        statuses = []
+        for raw in status_filter.split(","):
+            try:
+                statuses.append(DocumentStatus(raw.strip()))
+            except ValueError:
+                continue
+        if statuses:
+            base_query = base_query.where(Document.status.in_(statuses))
 
     count_result = await db.execute(select(func.count()).select_from(base_query.subquery()))
     total = count_result.scalar_one()
