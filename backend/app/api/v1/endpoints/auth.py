@@ -45,11 +45,15 @@ async def register(
     if result.scalar_one_or_none():
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email already registered")
 
+    # New self-registered users become editors so they can upload and use the
+    # full feature set. Role is set server-side (never trust a client-supplied
+    # role); admin must be granted explicitly. Promote to admin via the DB or an
+    # existing admin's user-management endpoint.
     user = User(
         email=payload.email,
         hashed_password=hash_password(payload.password),
         full_name=payload.full_name,
-        role=payload.role,
+        role=UserRole.editor,
     )
     db.add(user)
     await db.flush()

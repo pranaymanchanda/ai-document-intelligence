@@ -7,19 +7,18 @@ import { Button } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
 import { DocumentCard } from "@/components/documents/DocumentCard";
 import { useDocuments } from "@/hooks/useDocuments";
-import type { DocumentStatus } from "@/types";
 
-const STATUS_FILTERS: { label: string; value: DocumentStatus | undefined }[] = [
+// "Pending" covers both not-yet-started and in-progress documents.
+const STATUS_FILTERS: { label: string; value: string | undefined }[] = [
   { label: "All", value: undefined },
   { label: "Ready", value: "ready" },
-  { label: "Processing", value: "processing" },
-  { label: "Pending", value: "pending" },
+  { label: "Pending", value: "pending,processing" },
   { label: "Failed", value: "failed" },
 ];
 
 export default function DocumentsPage() {
   const [page, setPage] = useState(1);
-  const [statusFilter, setStatusFilter] = useState<DocumentStatus | undefined>();
+  const [statusFilter, setStatusFilter] = useState<string | undefined>();
   const { data, isLoading } = useDocuments({ page, size: 12, status_filter: statusFilter });
 
   return (
